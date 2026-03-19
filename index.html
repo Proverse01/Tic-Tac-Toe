@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <img id="logo" src="Logo.png" alt="XO Logo"/>
+    <div id="designer-tag">Designed by <span id="brand">ProVerse</span></div>
+    
+    <div id="welcome-screen">
+        <h1 id="welcome-title">Tic Tac Toe</h1>
+        <p id="welcome-sub">The Classic XO — Two Players. One Winner. 🎯</p>
+
+        <div id="welcome-card">
+
+            <div id="players-row">
+                <div class="player-col">
+                    <label class="player-label x-label" for="player1-name">Player 1</label>
+                    <input type="text" id="player1-name" placeholder="Enter name..." maxlength="12"/>
+                </div>
+                <div id="vs-block">VS</div>
+                <div class="player-col">
+                    <label class="player-label o-label" for="player2-name">Player 2</label>
+                    <input type="text" id="player2-name" placeholder="Enter name..." maxlength="12"/>
+                </div>
+            </div>
+
+            <div id="rounds-row">
+                <span class="rounds-label">Number of Rounds</span>
+                <div id="round-selector">
+                    <button class="round-btn" id="round-down">−</button>
+                    <span id="round-count">3</span>
+                    <button class="round-btn" id="round-up">+</button>
+                </div>
+            </div>
+
+            <button id="start-btn">Let's Play!</button>
+        </div>
+    </div>
+
+    <div id="game-screen">
+
+        <div id="scoreboard">
+            <div class="score-card" id="score-left">
+                <span class="score-name" id="score-name-1">Player 1</span>
+                <span class="score-mark">(X)</span>
+                <span class="score-num" id="score-1">0</span>
+            </div>
+            <div id="score-middle">
+                <span id="round-display">Round 1</span>
+                <span id="rounds-left"></span>
+            </div>
+            <div class="score-card" id="score-right">
+                <span class="score-name" id="score-name-2">Player 2</span>
+                <span class="score-mark">(O)</span>
+                <span class="score-num" id="score-2">0</span>
+            </div>
+        </div>
+
+        <div id="timer-wrapper">
+            <div id="timer-bar-bg">
+                <div id="timer-bar"></div>
+            </div>
+            <span id="timer-text">15</span>
+        </div>
+
+        <div id="status-message">X's turn!</div>
+
+        <div id="board-wrapper">
+            <svg id="grid-svg" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+                <line x1="120" y1="20"  x2="120" y2="340"/>
+                <line x1="240" y1="20"  x2="240" y2="340"/>
+                <line x1="20"  y1="120" x2="340" y2="120"/>
+                <line x1="20"  y1="240" x2="340" y2="240"/>
+            </svg>
+            <div id="board">
+                <div class="square" id="square0"></div>
+                <div class="square" id="square1"></div>
+                <div class="square" id="square2"></div>
+                <div class="square" id="square3"></div>
+                <div class="square" id="square4"></div>
+                <div class="square" id="square5"></div>
+                <div class="square" id="square6"></div>
+                <div class="square" id="square7"></div>
+                <div class="square" id="square8"></div>
+            </div>
+            <svg id="win-svg" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <div id="game-buttons">
+            <button class="game-btn" id="restart-round-btn">Next Round</button>
+            <button class="game-btn" id="quit-btn">Quit</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h2 id="final-title">Game Over!</h2>
+        <p id="final-winner"></p>
+        <div id="final-scores">
+            <div class="final-score-card">
+                <span id="final-name-1"></span>
+                <span id="final-num-1"></span>
+            </div>
+            <div class="final-score-card">
+                <span id="final-name-2"></span>
+                <span id="final-num-2"></span>
+            </div>
+        </div>
+        <div id="final-buttons">
+            <button class="game-btn" id="rematch-btn">Rematch!</button>
+            <button class="game-btn" id="home-btn">Home</button>
+        </div>
+    </div>
+
+    <div id="coin-overlay">
+        <div id="coin-box">
+            <div id="coin">🪙</div>
+            <div id="coin-result"></div>
+            <button id="coin-continue">Let's Go!</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
