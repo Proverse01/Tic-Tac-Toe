@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let selectedRounds = 3
+
     modeRoundDownBtn.addEventListener('click', () => {
         if (selectedRounds > 1) {
             selectedRounds--
@@ -110,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
             roundCountEl.textContent = selectedRounds
         }
     })
+
     roundUpBtn.addEventListener('click', () => {
         if (selectedRounds < 10) {
             selectedRounds++
@@ -167,6 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gameOver = false
         clearBoard()
         updateRoundDisplay()
+        nextRoundBtn.textContent = 'Next Round'
         
         if (gameMode === 'single' && currentPlayer === 'O') {
             setStatus(`🤖 Bot is thinking...`)
@@ -222,7 +225,6 @@ document.addEventListener('DOMContentLoaded', () => {
     for (let i = 0; i < squares.length; i++) {
         squares[i].addEventListener('click', () => {
             if (gameMode === 'single' && currentPlayer === 'O') return
-
             if (squares[i].textContent !== '' || gameOver) return
 
             squares[i].textContent = currentPlayer
@@ -250,9 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 drawWinLine(winCombo)
 
                 setTimeout(() => {
-                    if (currentRound >= totalRounds) {
-                        showFinalScreen()
-                    }
+                    nextRoundBtn.textContent = currentRound >= totalRounds ? 'See Results 🏆' : 'Next Round'
                 }, 1800)
                 return
             }
@@ -262,9 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 clearInterval(timerInterval)
                 setStatus(`🤝 It's a tie!`)
                 setTimeout(() => {
-                    if (currentRound >= totalRounds) {
-                        showFinalScreen()
-                    }
+                    nextRoundBtn.textContent = currentRound >= totalRounds ? 'See Results 🏆' : 'Next Round'
                 }, 1800)
                 return
             }
@@ -283,11 +281,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     nextRoundBtn.addEventListener('click', () => {
-        currentRound++
-        if (currentRound > totalRounds) {
+        if (currentRound >= totalRounds) {
             showFinalScreen()
             return
         }
+        currentRound++
         switchPlayer()
         startRound()
     })
@@ -373,28 +371,31 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         while (winSvg.firstChild) winSvg.removeChild(winSvg.firstChild)
     }
-function botMove() {
-    for (let i = 0; i < winning_combinations.length; i++) {
-        const [a, b, c] = winning_combinations[i]
-        if (squares[a].textContent === 'O' && squares[b].textContent === 'O' && squares[c].textContent === '') return c
-        if (squares[a].textContent === 'O' && squares[c].textContent === 'O' && squares[b].textContent === '') return b
-        if (squares[b].textContent === 'O' && squares[c].textContent === 'O' && squares[a].textContent === '') return a
-    }
 
-    for (let i = 0; i < winning_combinations.length; i++) {
-        const [a, b, c] = winning_combinations[i]
-        if (squares[a].textContent === 'X' && squares[b].textContent === 'X' && squares[c].textContent === '') return c
-        if (squares[a].textContent === 'X' && squares[c].textContent === 'X' && squares[b].textContent === '') return b
-        if (squares[b].textContent === 'X' && squares[c].textContent === 'X' && squares[a].textContent === '') return a
-    }
+    function botMove() {
+        // STEP 1: Check if bot can win
+        for (let i = 0; i < winning_combinations.length; i++) {
+            const [a, b, c] = winning_combinations[i]
+            if (squares[a].textContent === 'O' && squares[b].textContent === 'O' && squares[c].textContent === '') return c
+            if (squares[a].textContent === 'O' && squares[c].textContent === 'O' && squares[b].textContent === '') return b
+            if (squares[b].textContent === 'O' && squares[c].textContent === 'O' && squares[a].textContent === '') return a
+        }
 
-    const empty = []
-    for (let i = 0; i < squares.length; i++) {
-        if (squares[i].textContent === '') empty.push(i)
-    }
-    return empty[Math.floor(Math.random() * empty.length)]
-}
+        // STEP 2: Block player from winning
+        for (let i = 0; i < winning_combinations.length; i++) {
+            const [a, b, c] = winning_combinations[i]
+            if (squares[a].textContent === 'X' && squares[b].textContent === 'X' && squares[c].textContent === '') return c
+            if (squares[a].textContent === 'X' && squares[c].textContent === 'X' && squares[b].textContent === '') return b
+            if (squares[b].textContent === 'X' && squares[c].textContent === 'X' && squares[a].textContent === '') return a
+        }
 
+        // STEP 3: Play randomly
+        const empty = []
+        for (let i = 0; i < squares.length; i++) {
+            if (squares[i].textContent === '') empty.push(i)
+        }
+        return empty[Math.floor(Math.random() * empty.length)]
+    }
 
     function getWinCombo(player) {
         for (let i = 0; i < winning_combinations.length; i++) {
@@ -426,15 +427,14 @@ function botMove() {
                 gameOver = true
                 clearInterval(timerInterval)
                 setStatus(`🤖 BOT wins this round!`)
-                const idx = 1
-                scores[idx]++
-                updateScoreboard(idx)
+                scores[1]++
+                updateScoreboard(1)
                 for (let j = 0; j < squares.length; j++) {
                     if (!winCombo.includes(j)) squares[j].classList.add('dimmed')
                 }
                 drawWinLine(winCombo)
                 setTimeout(() => {
-                    if (currentRound >= totalRounds) showFinalScreen()
+                    nextRoundBtn.textContent = currentRound >= totalRounds ? 'See Results 🏆' : 'Next Round'
                 }, 1800)
                 return
             }
@@ -444,7 +444,7 @@ function botMove() {
                 clearInterval(timerInterval)
                 setStatus(`🤝 It's a tie!`)
                 setTimeout(() => {
-                    if (currentRound >= totalRounds) showFinalScreen()
+                    nextRoundBtn.textContent = currentRound >= totalRounds ? 'See Results 🏆' : 'Next Round'
                 }, 1800)
                 return
             }

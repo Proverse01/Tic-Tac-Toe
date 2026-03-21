@@ -555,7 +555,6 @@ body {
     border-radius: 4px;
     cursor: pointer;
     box-shadow: 3px 3px 0px var(--text-color);
-    transition: all 0.15s;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.5s, transform 0.15s, box-shadow 0.15s;
@@ -570,6 +569,7 @@ body {
     transform: translate(-2px, -2px);
     box-shadow: 5px 5px 0px var(--text-color);
 }
+
 #designer-tag {
     position: fixed;
     top: 16px;
@@ -585,6 +585,7 @@ body {
 #brand {
     color: #ce212d;
 }
+
 #logo {
     position: fixed;
     top: 4px;
