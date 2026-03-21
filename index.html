@@ -10,6 +10,27 @@
     <img id="logo" src="Logo.png" alt="XO Logo"/>
     <div id="designer-tag">Designed by <span id="brand">ProVerse</span></div>
     
+<div id="mode-screen">
+    <h1 id="mode-title">Tic Tac Toe</h1>
+    <p id="mode-sub">The Classic XO — Two Players. One Winner. 🎯</p>
+
+    <div id="mode-card">
+
+        <div id="mode-buttons">
+            <button class="mode-btn" id="single-btn">👤 Single Player</button>
+            <button class="mode-btn" id="multi-btn">👥 Multiplayer</button>
+        </div>
+
+        <div id="mode-rounds-row">
+            <span class="rounds-label">Number of Rounds</span>
+            <div id="mode-round-selector">
+                <button class="round-btn" id="mode-round-down">−</button>
+                <span id="mode-round-count">3</span>
+                <button class="round-btn" id="mode-round-up">+</button>
+            </div>
+        </div>
+    </div>
+</div>
     <div id="welcome-screen">
         <h1 id="welcome-title">Tic Tac Toe</h1>
         <p id="welcome-sub">The Classic XO — Two Players. One Winner. 🎯</p>
@@ -22,7 +43,7 @@
                     <input type="text" id="player1-name" placeholder="Enter name..." maxlength="12"/>
                 </div>
                 <div id="vs-block">VS</div>
-                <div class="player-col">
+                <div class="player-col" id="player2-col">
                     <label class="player-label o-label" for="player2-name">Player 2</label>
                     <input type="text" id="player2-name" placeholder="Enter name..." maxlength="12"/>
                 </div>

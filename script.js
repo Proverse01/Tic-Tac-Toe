@@ -1,5 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
-
+    const modeScreen         = document.getElementById('mode-screen')
+    const singleBtn          = document.getElementById('single-btn')
+    const multiBtn           = document.getElementById('multi-btn')
+    const modeRoundDownBtn   = document.getElementById('mode-round-down')
+    const modeRoundUpBtn     = document.getElementById('mode-round-up')
+    const modeRoundCountEl   = document.getElementById('mode-round-count')        
     const welcomeScreen = document.getElementById('welcome-screen')
     const gameScreen    = document.getElementById('game-screen')
     const finalScreen   = document.getElementById('final-screen')
@@ -43,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const players = ['X', 'O']
     let player1Name, player2Name
     let totalRounds, currentRound
-    let scores, currentPlayer, gameOver, timerInterval, timeLeft
+    let scores, currentPlayer, gameOver, timerInterval, timeLeft, gameMode
 
     const winning_combinations = [
         [0,1,2], [3,4,5], [6,7,8],
@@ -63,6 +68,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let selectedRounds = 3
+    modeRoundDownBtn.addEventListener('click', () => {
+        if (selectedRounds > 1) {
+            selectedRounds--
+            modeRoundCountEl.textContent = selectedRounds
+            roundCountEl.textContent = selectedRounds
+        }
+    })
+
+    modeRoundUpBtn.addEventListener('click', () => {
+        if (selectedRounds < 10) {
+            selectedRounds++
+            modeRoundCountEl.textContent = selectedRounds
+            roundCountEl.textContent = selectedRounds
+        }
+    })
+
+    singleBtn.addEventListener('click', () => {
+        gameMode = 'single'
+        modeScreen.style.display = 'none' 
+        welcomeScreen.style.opacity = '1'
+        welcomeScreen.style.pointerEvents = 'all'
+        welcomeScreen.style.transform = 'translateY(0)'
+        document.getElementById('player2-col').style.display = 'none'
+        document.getElementById('vs-block').textContent = 'VS 🤖'
+    })
+
+    multiBtn.addEventListener('click', () => {
+        gameMode = 'multi'
+        modeScreen.style.display = 'none'
+        welcomeScreen.style.opacity = '1'
+        welcomeScreen.style.pointerEvents = 'all'
+        welcomeScreen.style.transform = 'translateY(0)'
+        document.getElementById('player2-col').style.display = 'flex'
+        document.getElementById('vs-block').textContent = 'VS'
+    })
+
     roundDownBtn.addEventListener('click', () => {
         if (selectedRounds > 1) {
             selectedRounds--
@@ -78,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     startBtn.addEventListener('click', () => {
         player1Name = player1Input.value.trim() || 'Player 1'
-        player2Name = player2Input.value.trim() || 'Player 2'
+        player2Name = gameMode === 'single' ? 'BOT' : player2Input.value.trim() || 'Player 2'
         totalRounds = selectedRounds
         currentRound = 1
         scores = [0, 0]
@@ -88,11 +129,9 @@ document.addEventListener('DOMContentLoaded', () => {
         scoreEl1.textContent = '0'
         scoreEl2.textContent = '0'
 
-        welcomeScreen.classList.add('hide')
-        setTimeout(() => {
-            gameScreen.classList.add('show')
-            showCoinFlip()
-        }, 500)
+        welcomeScreen.style.display = 'none'
+        gameScreen.classList.add('show')
+        showCoinFlip()
     })
 
     function showCoinFlip() {
@@ -128,8 +167,14 @@ document.addEventListener('DOMContentLoaded', () => {
         gameOver = false
         clearBoard()
         updateRoundDisplay()
-        setStatus(`${getPlayerName(currentPlayer)}'s turn!`)
-        startTimer()
+        
+        if (gameMode === 'single' && currentPlayer === 'O') {
+            setStatus(`🤖 Bot is thinking...`)
+            triggerBotMove()
+        } else {
+            setStatus(`${getPlayerName(currentPlayer)}'s turn!`)
+            startTimer()
+        }
     }
 
     function startTimer() {
@@ -162,14 +207,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (gameOver) return
         setStatus(`⏰ Time's up! ${getPlayerName(currentPlayer)} lost their turn!`)
         switchPlayer()
+        
         setTimeout(() => {
-            setStatus(`${getPlayerName(currentPlayer)}'s turn!`)
-            startTimer()
+            if (gameMode === 'single' && currentPlayer === 'O') {
+                setStatus(`🤖 Bot is thinking...`)
+                triggerBotMove()
+            } else {
+                setStatus(`${getPlayerName(currentPlayer)}'s turn!`)
+                startTimer()
+            }
         }, 1500)
     }
 
     for (let i = 0; i < squares.length; i++) {
         squares[i].addEventListener('click', () => {
+            if (gameMode === 'single' && currentPlayer === 'O') return
+
             if (squares[i].textContent !== '' || gameOver) return
 
             squares[i].textContent = currentPlayer
@@ -218,16 +271,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
             switchPlayer()
             setStatus(`${getPlayerName(currentPlayer)}'s turn!`)
-            startTimer()
+
+            if (gameMode === 'single' && currentPlayer === 'O') {
+                clearInterval(timerInterval)
+                setStatus(`🤖 Bot is thinking...`)
+                triggerBotMove()
+            } else {
+                startTimer()
+            }
         })
     }
 
     nextRoundBtn.addEventListener('click', () => {
-        if (currentRound >= totalRounds) {
+        currentRound++
+        if (currentRound > totalRounds) {
             showFinalScreen()
             return
         }
-        currentRound++
         switchPlayer()
         startRound()
     })
@@ -274,14 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
 
     homeBtn.addEventListener('click', () => {
-        finalScreen.classList.remove('show')
-        finalScreen.classList.add('hide')
-        setTimeout(() => {
-            finalScreen.classList.remove('hide')
-            gameScreen.classList.remove('show')
-            gameScreen.classList.remove('hide')
-            welcomeScreen.classList.remove('hide')
-        }, 500)
+        location.reload() 
     })
 
     function getPlayerName(player) {
@@ -320,6 +373,28 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         while (winSvg.firstChild) winSvg.removeChild(winSvg.firstChild)
     }
+function botMove() {
+    for (let i = 0; i < winning_combinations.length; i++) {
+        const [a, b, c] = winning_combinations[i]
+        if (squares[a].textContent === 'O' && squares[b].textContent === 'O' && squares[c].textContent === '') return c
+        if (squares[a].textContent === 'O' && squares[c].textContent === 'O' && squares[b].textContent === '') return b
+        if (squares[b].textContent === 'O' && squares[c].textContent === 'O' && squares[a].textContent === '') return a
+    }
+
+    for (let i = 0; i < winning_combinations.length; i++) {
+        const [a, b, c] = winning_combinations[i]
+        if (squares[a].textContent === 'X' && squares[b].textContent === 'X' && squares[c].textContent === '') return c
+        if (squares[a].textContent === 'X' && squares[c].textContent === 'X' && squares[b].textContent === '') return b
+        if (squares[b].textContent === 'X' && squares[c].textContent === 'X' && squares[a].textContent === '') return a
+    }
+
+    const empty = []
+    for (let i = 0; i < squares.length; i++) {
+        if (squares[i].textContent === '') empty.push(i)
+    }
+    return empty[Math.floor(Math.random() * empty.length)]
+}
+
 
     function getWinCombo(player) {
         for (let i = 0; i < winning_combinations.length; i++) {
@@ -331,6 +406,53 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         return null
+    }
+
+    function triggerBotMove() {
+        setTimeout(() => {
+            if (gameOver) return
+            const move = botMove()
+            if (move === undefined) return
+
+            squares[move].textContent = 'O'
+            squares[move].classList.add('o-mark')
+            squares[move].classList.add('placed')
+            squares[move].addEventListener('animationend', () => {
+                squares[move].classList.remove('placed')
+            }, { once: true })
+
+            const winCombo = getWinCombo('O')
+            if (winCombo) {
+                gameOver = true
+                clearInterval(timerInterval)
+                setStatus(`🤖 BOT wins this round!`)
+                const idx = 1
+                scores[idx]++
+                updateScoreboard(idx)
+                for (let j = 0; j < squares.length; j++) {
+                    if (!winCombo.includes(j)) squares[j].classList.add('dimmed')
+                }
+                drawWinLine(winCombo)
+                setTimeout(() => {
+                    if (currentRound >= totalRounds) showFinalScreen()
+                }, 1800)
+                return
+            }
+
+            if (checkTie()) {
+                gameOver = true
+                clearInterval(timerInterval)
+                setStatus(`🤝 It's a tie!`)
+                setTimeout(() => {
+                    if (currentRound >= totalRounds) showFinalScreen()
+                }, 1800)
+                return
+            }
+
+            currentPlayer = 'X'
+            setStatus(`${getPlayerName('X')}'s turn!`)
+            startTimer()
+        }, 700)
     }
 
     function checkTie() {
@@ -350,18 +472,5 @@ document.addEventListener('DOMContentLoaded', () => {
         line.setAttribute('x2', coords[2])
         line.setAttribute('y2', coords[3])
         winSvg.appendChild(line)
-    }
-
-    if (!document.getElementById('coin-overlay')) {
-        const overlay = document.createElement('div')
-        overlay.id = 'coin-overlay'
-        overlay.innerHTML = `
-            <div id="coin-box">
-                <div id="coin">🪙</div>
-                <div id="coin-result"></div>
-                <button id="coin-continue">Let's Go!</button>
-            </div>
-        `
-        document.body.appendChild(overlay)
     }
 })
